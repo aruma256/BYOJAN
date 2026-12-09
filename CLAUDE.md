@@ -21,6 +21,8 @@
 - Vite + React + TypeScript、テストは Vitest
 - `npm run dev` / `npm test` / `npm run build`
 - ゲームロジックは `src/game/` に UI 非依存の純粋関数として置く
+- 卓（河・CPU の手牌）は three.js（@react-three/fiber）で `src/board/` に描く。自分の手牌とボタンは DOM
+- 牌の動き（捨て牌を0.1秒ずつずらす等）は見た目だけの演出で、ゲームロジックは同時処理のまま
 
 ## 方針
 

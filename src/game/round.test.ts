@@ -77,6 +77,12 @@ describe("discard and ron", () => {
     expect(next.revealedDiscards![0].kind).toBe("9");
   });
 
+  it("accepts riichi when the remaining hand can win", () => {
+    const r = round([player("2355", "9"), player("1478", "9"), player("1478", "9")]);
+    const next = applyChoices(r, [discardDrawn(r, 0, true), discardDrawn(r, 1), discardDrawn(r, 2)]);
+    expect(next.players[0].riichi).toBe(true);
+  });
+
   it("rejects riichi when the remaining hand cannot win", () => {
     const r = round([player("1478", "9"), player("1478", "9"), player("1478", "9")]);
     const next = applyChoices(r, [discardDrawn(r, 0, true), discardDrawn(r, 1), discardDrawn(r, 2)]);
