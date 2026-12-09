@@ -216,6 +216,17 @@ button.tile:disabled {
   min-width: calc(var(--hand-tile-size) * 1.1);
 }
 
+.drawn .tile {
+  animation: draw-in 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+@keyframes draw-in {
+  from {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+}
+
 .actions {
   display: flex;
   align-items: center;

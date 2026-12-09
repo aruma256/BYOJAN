@@ -1,20 +1,30 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import { Vector3, type PerspectiveCamera } from "three";
-import { heldTiles, type Player, type Round } from "../game/round";
+import { PLAYER_COUNT, type Player, type Round } from "../game/round";
+import { shuffle } from "../game/tiles";
 import { SEAT_NAMES } from "../labels";
-import { DIVIDER_INRADIUS, HAND_DISTANCE, SEAT_ROTATIONS, handSlotX, riverSlot } from "./layout";
+import { DIVIDER_INRADIUS, HAND_DISTANCE, HAND_SLOTS, SEAT_ROTATIONS, faceUpPose, handSlotX, riverSlot, standingPose, type Pose } from "./layout";
 import { TileMesh } from "./TileMesh";
 
+const HUMAN = 0;
 const DIVIDER_LENGTH = 40;
+const DISCARD_STAGGER_SECONDS = 0.1;
+const DRAW_DROP_HEIGHT = 2.5;
+const MY_DISCARD_ORIGIN: Pose = { x: 0, y: 2, z: 9, tilt: -Math.PI / 2 };
 const CAMERA_DIRECTION = new Vector3(0, 10, 8).normalize();
 const LOOK_AT = new Vector3(0, 0, -0.5);
-const FRAME_HALF_WIDTH = 5.8;
+const FRAME_HALF_WIDTH = 6.1;
 const FRAME_HALF_HEIGHT = 4.6;
 
 type Props = { round: Round; ronnable: number[]; revealHands: boolean };
 
 export function Board3D({ round, ronnable, revealHands }: Props) {
+  const discardDelays = useMemo(() => {
+    const seats = Array.from({ length: PLAYER_COUNT }, (_, seat) => seat);
+    const order = shuffle(seats, Math.random);
+    return seats.map((seat) => order.indexOf(seat) * DISCARD_STAGGER_SECONDS);
+  }, [round.revealedDiscards]);
   return (
     <div className="board">
       {round.players.map((player, seat) =>
@@ -48,12 +58,15 @@ export function Board3D({ round, ronnable, revealHands }: Props) {
           </group>
         ))}
         {round.players.map((player, seat) => (
-          <group key={seat} rotation={[0, SEAT_ROTATIONS[seat], 0]}>
-            <River player={player} latestRevealed={round.revealedDiscards !== null} glow={ronnable.includes(seat)} />
-            {seat !== 0 && (
-              <OpponentHand player={player} reveal={revealHands} />
-            )}
-          </group>
+          <Seat
+            key={seat}
+            player={player}
+            seat={seat}
+            revealHand={revealHands}
+            latestRevealed={round.revealedDiscards !== null}
+            glow={ronnable.includes(seat)}
+            delay={round.revealedDiscards ? discardDelays[seat] : 0}
+          />
         ))}
       </Canvas>
     </div>
@@ -84,23 +97,25 @@ function Divider() {
   );
 }
 
-function River({ player, latestRevealed, glow }: { player: Player; latestRevealed: boolean; glow: boolean }) {
-  return player.river.map((tile, i) => {
+type SeatProps = { player: Player; seat: number; revealHand: boolean; latestRevealed: boolean; glow: boolean; delay: number };
+
+function Seat({ player, seat, revealHand, latestRevealed, glow, delay }: SeatProps) {
+  const handSlots = seat === HUMAN ? [] : [...player.hand.map((tile, slot) => ({ tile, slot })), ...(player.drawn ? [{ tile: player.drawn, slot: HAND_SLOTS }] : [])];
+  const hand = handSlots.map(({ tile, slot }) => {
+    const x = handSlotX(slot);
+    const pose = revealHand ? faceUpPose(x, HAND_DISTANCE) : standingPose(x, HAND_DISTANCE);
+    return { tile, kind: revealHand ? tile.kind : undefined, pose, enterFrom: { ...pose, y: pose.y + DRAW_DROP_HEIGHT }, glow: false };
+  });
+  const river = player.river.map((tile, i) => {
     const { x, z } = riverSlot(i);
     const isLatest = latestRevealed && i === player.river.length - 1;
-    return <TileMesh key={tile.id} kind={tile.kind} pose="faceUp" x={x} z={z} glow={isLatest && glow} />;
+    return { tile, kind: tile.kind, pose: faceUpPose(x, z), enterFrom: seat === HUMAN ? MY_DISCARD_ORIGIN : undefined, glow: isLatest && glow };
   });
-}
-
-function OpponentHand({ player, reveal }: { player: Player; reveal: boolean }) {
-  const tiles = heldTiles(player);
-  return tiles.map((tile, i) => (
-    <TileMesh
-      key={tile.id}
-      kind={reveal ? tile.kind : undefined}
-      pose={reveal ? "faceUp" : "standing"}
-      x={handSlotX(i, tiles.length)}
-      z={HAND_DISTANCE}
-    />
-  ));
+  return (
+    <group rotation={[0, SEAT_ROTATIONS[seat], 0]}>
+      {[...hand, ...river].map(({ tile, kind, pose, enterFrom, glow }) => (
+        <TileMesh key={tile.id} kind={kind} pose={pose} enterFrom={enterFrom} delay={delay} glow={glow} />
+      ))}
+    </group>
+  );
 }

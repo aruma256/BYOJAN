@@ -17,6 +17,20 @@ export function riverSlot(index: number): { x: number; z: number } {
   };
 }
 
-export function handSlotX(index: number, count: number): number {
-  return (index - (count - 1) / 2) * (TILE.width + TILE_GAP);
+export const HAND_SLOTS = 4;
+const DRAWN_TILE_EXTRA_GAP = 0.35;
+
+export function handSlotX(index: number): number {
+  const centered = (index - HAND_SLOTS / 2) * (TILE.width + TILE_GAP) - DRAWN_TILE_EXTRA_GAP / 2;
+  return index === HAND_SLOTS ? centered + DRAWN_TILE_EXTRA_GAP : centered;
+}
+
+export type Pose = { x: number; y: number; z: number; tilt: number };
+
+export function faceUpPose(x: number, z: number): Pose {
+  return { x, y: TILE.depth / 2, z, tilt: -Math.PI / 2 };
+}
+
+export function standingPose(x: number, z: number): Pose {
+  return { x, y: TILE.height / 2, z, tilt: 0 };
 }

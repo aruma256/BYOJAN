@@ -16,6 +16,7 @@ export function App() {
   const [showRules, setShowRules] = useState(false);
   const [round, setRound] = useState<Round>(() => startRound(Math.random));
   const [showResult, setShowResult] = useState(false);
+  const [gameNumber, setGameNumber] = useState(0);
 
   const phase = phaseOf(round);
   const me = round.players[HUMAN];
@@ -49,6 +50,7 @@ export function App() {
     setRound(startRound(Math.random));
     setShowResult(false);
     setShowRules(false);
+    setGameNumber((n) => n + 1);
   };
 
   return (
@@ -60,7 +62,7 @@ export function App() {
           ?
         </button>
       </header>
-      <Board3D round={round} ronnable={myRonTargets} revealHands={phase === "over"} />
+      <Board3D key={gameNumber} round={round} ronnable={myRonTargets} revealHands={phase === "over"} />
       <section className={`me ${me.riichi ? "is-riichi" : ""}`}>
         <div className="name">
           {SEAT_NAMES[HUMAN]}
