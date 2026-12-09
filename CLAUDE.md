@@ -23,6 +23,7 @@
 - ゲームロジックは `src/game/` に UI 非依存の純粋関数として置く
 - 卓（河・CPU の手牌）は three.js（@react-three/fiber）で `src/board/` に描く。自分の手牌とボタンは DOM
 - 牌の動き（捨て牌を0.1秒ずつずらす等）は見た目だけの演出で、ゲームロジックは同時処理のまま
+- Cloudflare Workers（静的アセットのみ）で公開。main への push で本番、他ブランチはプレビュー URL に自動デプロイ。設定は `wrangler.jsonc`
 
 ## 方針
 
