@@ -117,17 +117,9 @@ header {
   color: var(--chun);
 }
 
-.tile.back {
-  background: linear-gradient(135deg, #f0a54a, var(--tile-back));
-}
-
 .tile {
   width: 1.1em;
   height: 1.45em;
-}
-
-.tile-s {
-  font-size: 18px;
 }
 
 .tile-m {
@@ -157,18 +149,6 @@ button.tile:disabled {
   filter: brightness(0.6);
 }
 
-.tile.fresh {
-  animation: pop 0.35s ease-out;
-}
-
-.tile.glow {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-  animation:
-    pop 0.35s ease-out,
-    pulse 0.9s ease-in-out infinite alternate;
-}
-
 @keyframes pop {
   from {
     transform: scale(1.6);
@@ -176,53 +156,24 @@ button.tile:disabled {
   }
 }
 
-@keyframes pulse {
-  to {
-    outline-color: transparent;
-  }
-}
-
 .board {
   position: relative;
   flex: 1;
   min-height: 0;
-  container-type: size;
-  overflow: hidden;
-  --river-tile: clamp(20px, 10.5cqmin, 64px);
-  --river-gap: calc(var(--river-tile) * 1.25);
-  --opponent-tile: clamp(16px, 5.5cqmin, 32px);
-  --divider-inradius: calc(var(--river-tile) * 1.05);
-  --divider-x: calc(-1 * sqrt(3) * var(--divider-inradius));
-  --divider-y: var(--divider-inradius);
 }
 
-.divider {
+.opponent-name {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-origin: 0 0;
-  width: 300cqmax;
-  height: 2px;
-  margin-top: -1px;
-  background: rgb(255 255 255 / 0.35);
+  top: 0;
+  z-index: 1;
 }
 
-.opponent {
-  font-size: 0.9rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+.opponent-name.seat-1 {
+  left: 0;
 }
 
-.opponent .tiles {
-  display: flex;
-  gap: 0.12em;
-  font-size: var(--opponent-tile);
-}
-
-.opponent .tile {
-  font-size: inherit;
+.opponent-name.seat-2 {
+  right: 0;
 }
 
 .name {
@@ -238,32 +189,6 @@ button.tile:disabled {
   border-radius: 999px;
   background: var(--accent);
   color: var(--ink);
-}
-
-.seat {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-origin: 0 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6em;
-  font-size: var(--river-tile);
-}
-
-.river {
-  display: grid;
-  min-height: 1.45em;
-  grid-template-columns: repeat(3, auto);
-  gap: 0.25em 0.12em;
-  justify-content: start;
-  font-size: var(--river-tile);
-  width: calc(3 * 1.24em);
-}
-
-.river .tile {
-  font-size: inherit;
 }
 
 .me {

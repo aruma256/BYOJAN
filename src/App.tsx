@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Board } from "./components/Board";
+import { Board3D } from "./board/Board3D";
 import { ChooseControls, HandTiles, RonControls } from "./components/MyHand";
 import { ResultModal } from "./components/ResultModal";
 import { RulesModal } from "./components/RulesModal";
@@ -60,7 +60,7 @@ export function App() {
           ?
         </button>
       </header>
-      <Board round={round} ronnable={myRonTargets} revealHands={phase === "over"} />
+      <Board3D round={round} ronnable={myRonTargets} revealHands={phase === "over"} />
       <section className={`me ${me.riichi ? "is-riichi" : ""}`}>
         <div className="name">
           {SEAT_NAMES[HUMAN]}
