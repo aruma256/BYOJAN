@@ -1,4 +1,4 @@
-import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace } from "three";
+import { CanvasTexture, Color, MeshStandardMaterial, SRGBColorSpace } from "three";
 import type { Kind } from "../game/tiles";
 import { tileLabel } from "../labels";
 import { TILE } from "./layout";
@@ -8,6 +8,7 @@ const DEFAULT_INK = "#1d1d1f";
 const FACE_COLOR = "#fbf8ef";
 const SIDE_COLOR = "#efe8d2";
 const BACK_COLOR = "#e08a2e";
+const BACK_LAYER_RATIO = 0.38;
 const TEXTURE_WIDTH = 256;
 const GLYPH_THICKENING = 0.035;
 const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif';
@@ -35,8 +36,22 @@ function faceTexture(kind: Kind): CanvasTexture {
   return texture;
 }
 
-const side = new MeshStandardMaterial({ color: SIDE_COLOR, roughness: 0.45 });
-const back = new MeshStandardMaterial({ color: BACK_COLOR, roughness: 0.4 });
+function layeredSideMaterial(): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ color: SIDE_COLOR, roughness: 0.45 });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.backColor = { value: new Color(BACK_COLOR) };
+    shader.uniforms.backLayerTop = { value: -TILE.depth / 2 + TILE.depth * BACK_LAYER_RATIO };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying float vTileZ;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvTileZ = position.z;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vTileZ;\nuniform vec3 backColor;\nuniform float backLayerTop;")
+      .replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( vTileZ < backLayerTop ? backColor : diffuse, opacity );");
+  };
+  return material;
+}
+
+const side = layeredSideMaterial();
 const faces = new Map<Kind, MeshStandardMaterial>();
 
 function face(kind: Kind): MeshStandardMaterial {
@@ -45,5 +60,5 @@ function face(kind: Kind): MeshStandardMaterial {
 }
 
 export function tileMaterials(kind: Kind | undefined): MeshStandardMaterial[] {
-  return [side, side, side, side, kind ? face(kind) : side, back];
+  return [side, side, side, side, kind ? face(kind) : side, side];
 }
