@@ -1,0 +1,526 @@
+:root {
+  --felt: #1f6b45;
+  --felt-dark: #134a2f;
+  --felt-light: #2b8457;
+  --ink: #1d1d1f;
+  --tile-face: #fbf8ef;
+  --tile-edge: #d8cfb4;
+  --tile-back: #e08a2e;
+  --haku: #2f6fd6;
+  --hatsu: #17864a;
+  --chun: #c8202c;
+  --accent: #f5c242;
+  --text: #f4f1e8;
+  --modal-bg: #fffdf7;
+  --modal-text: #222;
+  color-scheme: light;
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: radial-gradient(circle at 50% 40%, var(--felt-light), var(--felt) 45%, var(--felt-dark));
+  color: var(--text);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.game {
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.logo {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.level {
+  font-size: 0.85rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.help {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--text);
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 0.18em;
+  background: var(--tile-face);
+  box-shadow:
+    0 0.12em 0 var(--tile-edge),
+    0 0.2em 0.3em rgb(0 0 0 / 0.35);
+  color: var(--ink);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 800;
+  line-height: 1;
+  user-select: none;
+}
+
+.tile > * {
+  pointer-events: none;
+}
+
+.tile.haku {
+  color: var(--haku);
+}
+
+.tile.hatsu {
+  color: var(--hatsu);
+}
+
+.tile.chun {
+  color: var(--chun);
+}
+
+.tile.back {
+  background: linear-gradient(135deg, #f0a54a, var(--tile-back));
+}
+
+.tile {
+  width: 1.1em;
+  height: 1.45em;
+}
+
+.tile-s {
+  font-size: 18px;
+}
+
+.tile-m {
+  font-size: 30px;
+}
+
+.tile-l {
+  font-size: min(14vw, 60px);
+}
+
+button.tile {
+  transition: transform 0.12s;
+}
+
+@media (hover: hover) {
+  button.tile:not(:disabled):hover {
+    transform: translateY(-6px);
+  }
+}
+
+button.tile:not(:disabled):active {
+  transform: translateY(-2px);
+}
+
+button.tile:disabled {
+  cursor: default;
+  filter: brightness(0.6);
+}
+
+.tile.fresh {
+  animation: pop 0.35s ease-out;
+}
+
+.tile.glow {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  animation:
+    pop 0.35s ease-out,
+    pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  to {
+    outline-color: transparent;
+  }
+}
+
+.board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  --river-gap: 14cqmin;
+}
+
+.opponent {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opponent.seat-1 {
+  left: 0;
+}
+
+.opponent.seat-2 {
+  right: 0;
+  align-items: flex-end;
+}
+
+.opponent .tiles {
+  display: flex;
+  gap: 3px;
+}
+
+.opponent .tile {
+  font-size: clamp(14px, 4cqmin, 24px);
+}
+
+.name {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.riichi-badge {
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.wall-count {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.wall-count strong {
+  display: block;
+  font-size: 1.6rem;
+}
+
+.river {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  gap: 0.25em 0.12em;
+  justify-content: start;
+  font-size: clamp(14px, 5.6cqmin, 34px);
+  width: calc(6 * 1.24em);
+}
+
+.river .tile {
+  font-size: inherit;
+}
+
+.me {
+  padding: 8px 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.me .name {
+  align-self: flex-start;
+}
+
+.my-tiles {
+  display: flex;
+  gap: 4px;
+  min-height: calc(min(14vw, 60px) * 1.45 + 8px);
+  align-items: flex-end;
+}
+
+.drawn {
+  margin-left: 14px;
+  display: inline-flex;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.call {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  border-radius: 12px;
+  padding: 8px 20px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #fff;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.3);
+}
+
+.call small {
+  font-size: 0.68rem;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.call:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+}
+
+.call.tsumo,
+.call.ron {
+  background: var(--chun);
+  animation: pulse-scale 0.8s ease-in-out infinite alternate;
+}
+
+.call.riichi {
+  background: #3c4a5c;
+}
+
+.call.riichi.armed {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.call.pass {
+  background: rgb(0 0 0 / 0.35);
+}
+
+@keyframes pulse-scale {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.announcement {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  animation: pop 0.4s ease-out;
+}
+
+.announcement strong {
+  font-size: 2.6rem;
+  color: var(--accent);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+  overflow-y: auto;
+}
+
+.modal {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--modal-bg);
+  color: var(--modal-text);
+  border-radius: 18px;
+  padding: 24px 20px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
+}
+
+.modal h1,
+.modal h2 {
+  margin: 0;
+  text-align: center;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+.modal h1 {
+  font-size: 2.4rem;
+  letter-spacing: 0.15em;
+}
+
+.modal h1 small {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: #777;
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  border: none;
+  background: none;
+  font-size: 1.6rem;
+  color: #777;
+}
+
+.lead {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.examples,
+.wins {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.example-head,
+.win-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.example-head strong,
+.win-head strong {
+  color: var(--chun);
+}
+
+.modal .tiles {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.win-yaku {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.start-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.start-buttons button {
+  flex: 1;
+  padding: 14px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--felt);
+  background: #fff;
+  color: var(--felt);
+  font-weight: 800;
+}
+
+.start-buttons .primary {
+  background: var(--felt);
+  color: #fff;
+}
+
+.start-buttons .primary.strong {
+  background: var(--felt-dark);
+  border-color: var(--felt-dark);
+}
+
+.result h2 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.result > p {
+  text-align: center;
+}
+
+.deltas {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.deltas th,
+.deltas td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.deltas th {
+  text-align: left;
+}
+
+.deltas td {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.deltas tr.mine {
+  background: #fff4d6;
+}
