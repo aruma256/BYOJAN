@@ -13,6 +13,7 @@
   --text: #f4f1e8;
   --modal-bg: #fffdf7;
   --modal-text: #222;
+  --hand-tile-size: min(14vw, 60px);
   color-scheme: light;
   font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
 }
@@ -134,7 +135,7 @@ header {
 }
 
 .tile-l {
-  font-size: min(14vw, 60px);
+  font-size: var(--hand-tile-size);
 }
 
 button.tile {
@@ -186,7 +187,6 @@ button.tile:disabled {
   flex: 1;
   min-height: 0;
   container-type: size;
-  --river-gap: 14cqmin;
 }
 
 .opponent {
@@ -251,11 +251,12 @@ button.tile:disabled {
   top: 50%;
   transform-origin: 0 0;
   display: grid;
-  grid-template-columns: repeat(6, auto);
+  grid-template-columns: repeat(3, auto);
   gap: 0.25em 0.12em;
   justify-content: start;
-  font-size: clamp(14px, 5.6cqmin, 34px);
-  width: calc(6 * 1.24em);
+  font-size: clamp(20px, 10.5cqmin, 64px);
+  width: calc(3 * 1.24em);
+  --river-gap: 1.15em;
 }
 
 .river .tile {
@@ -263,7 +264,7 @@ button.tile:disabled {
 }
 
 .me {
-  padding: 8px 0 16px;
+  padding: 8px 0 max(36px, 7vh);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -277,13 +278,14 @@ button.tile:disabled {
 .my-tiles {
   display: flex;
   gap: 4px;
-  min-height: calc(min(14vw, 60px) * 1.45 + 8px);
+  min-height: calc(var(--hand-tile-size) * 1.45 + 8px);
   align-items: flex-end;
 }
 
 .drawn {
   margin-left: 14px;
   display: inline-flex;
+  min-width: calc(var(--hand-tile-size) * 1.1);
 }
 
 .actions {

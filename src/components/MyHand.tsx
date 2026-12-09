@@ -15,7 +15,6 @@ export function ChooseControls({ player, onChoose }: ChooseProps) {
 
   return (
     <>
-      <HandTiles player={player} isEnabled={canDiscard} onTileClick={player.riichi ? undefined : discard} />
       <div className="actions">
         {canTsumo && (
           <button type="button" className="call tsumo" onClick={() => onChoose({ type: "tsumo" })}>
@@ -34,6 +33,7 @@ export function ChooseControls({ player, onChoose }: ChooseProps) {
         )}
         {!canTsumo && !player.riichi && <p className="hint">{riichiArmed ? "リーチして捨てる牌を選ぶ" : "捨てる牌をタップ"}</p>}
       </div>
+      <HandTiles player={player} isEnabled={canDiscard} onTileClick={player.riichi ? undefined : discard} />
     </>
   );
 }
@@ -43,7 +43,6 @@ type RonProps = { player: Player; targets: number[]; onRon: (target: number | nu
 export function RonControls({ player, targets, onRon }: RonProps) {
   return (
     <>
-      <HandTiles player={player} />
       <div className="actions">
         {targets.map((seat) => (
           <button key={seat} type="button" className="call ron" onClick={() => onRon(seat)}>
@@ -56,6 +55,7 @@ export function RonControls({ player, targets, onRon }: RonProps) {
           </button>
         )}
       </div>
+      <HandTiles player={player} />
     </>
   );
 }
@@ -75,7 +75,7 @@ export function HandTiles({ player, isEnabled, onTileClick }: HandTilesProps) {
   return (
     <div className="my-tiles">
       {player.hand.map(render)}
-      {player.drawn && <span className="drawn">{render(player.drawn)}</span>}
+      <span className="drawn">{player.drawn && render(player.drawn)}</span>
     </div>
   );
 }
