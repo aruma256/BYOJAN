@@ -187,32 +187,42 @@ button.tile:disabled {
   flex: 1;
   min-height: 0;
   container-type: size;
+  overflow: hidden;
+  --river-tile: clamp(20px, 10.5cqmin, 64px);
+  --river-gap: calc(var(--river-tile) * 1.25);
+  --opponent-tile: clamp(16px, 5.5cqmin, 32px);
+  --divider-inradius: calc(var(--river-tile) * 1.05);
+  --divider-x: calc(-1 * sqrt(3) * var(--divider-inradius));
+  --divider-y: var(--divider-inradius);
+}
+
+.divider {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  width: 300cqmax;
+  height: 2px;
+  margin-top: -1px;
+  background: rgb(255 255 255 / 0.35);
 }
 
 .opponent {
-  position: absolute;
-  top: 0;
+  font-size: 0.9rem;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.opponent.seat-1 {
-  left: 0;
-}
-
-.opponent.seat-2 {
-  right: 0;
-  align-items: flex-end;
+  align-items: center;
+  gap: 4px;
 }
 
 .opponent .tiles {
   display: flex;
-  gap: 3px;
+  gap: 0.12em;
+  font-size: var(--opponent-tile);
 }
 
 .opponent .tile {
-  font-size: clamp(14px, 4cqmin, 24px);
+  font-size: inherit;
 }
 
 .name {
@@ -230,33 +240,26 @@ button.tile:disabled {
   color: var(--ink);
 }
 
-.wall-count {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  font-size: 0.8rem;
-  opacity: 0.85;
-}
-
-.wall-count strong {
-  display: block;
-  font-size: 1.6rem;
-}
-
-.river {
+.seat {
   position: absolute;
   left: 50%;
   top: 50%;
   transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  font-size: var(--river-tile);
+}
+
+.river {
   display: grid;
+  min-height: 1.45em;
   grid-template-columns: repeat(3, auto);
   gap: 0.25em 0.12em;
   justify-content: start;
-  font-size: clamp(20px, 10.5cqmin, 64px);
+  font-size: var(--river-tile);
   width: calc(3 * 1.24em);
-  --river-gap: 1.15em;
 }
 
 .river .tile {
