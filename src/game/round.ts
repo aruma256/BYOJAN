@@ -1,5 +1,5 @@
 import { findYaku, YAKU_POINTS, waitingKinds, type Yaku } from "./hand";
-import { createWall, sortTiles, type Random, type Tile } from "./tiles";
+import { createWall, sortTiles, type Kind, type Random, type Tile } from "./tiles";
 
 export const PLAYER_COUNT = 3;
 export const HAND_SIZE = 4;
@@ -56,8 +56,32 @@ function drawAll(round: Round): Round {
   };
 }
 
-export function startRound(random: Random): Round {
+function canRiichiOrWin(kinds: Kind[]): boolean {
+  return kinds.some((_, i) => waitingKinds(kinds.filter((_, j) => j !== i)).length > 0);
+}
+
+function startingSlots(seat: number): number[] {
+  const handSlots = Array.from({ length: HAND_SIZE }, (_, i) => seat * HAND_SIZE + i);
+  return [...handSlots, PLAYER_COUNT * HAND_SIZE + seat];
+}
+
+function wallWithoutEarlyChances(random: Random): Tile[] {
   const wall = createWall(random);
+  const firstUndealt = PLAYER_COUNT * (HAND_SIZE + 1);
+  for (;;) {
+    const lucky = Array.from({ length: PLAYER_COUNT }, (_, seat) => seat).find((seat) =>
+      canRiichiOrWin(startingSlots(seat).map((i) => wall[i].kind)),
+    );
+    if (lucky === undefined) return wall;
+    const slots = startingSlots(lucky);
+    const dealt = slots[Math.floor(random() * slots.length)];
+    const undealt = firstUndealt + Math.floor(random() * (wall.length - firstUndealt));
+    [wall[dealt], wall[undealt]] = [wall[undealt], wall[dealt]];
+  }
+}
+
+export function startRound(random: Random): Round {
+  const wall = wallWithoutEarlyChances(random);
   const players = Array.from({ length: PLAYER_COUNT }, (_, seat) => ({
     hand: sortTiles(wall.slice(seat * HAND_SIZE, (seat + 1) * HAND_SIZE)),
     drawn: null,

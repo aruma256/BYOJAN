@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyChoices, applyRons, phaseOf, startRound, type Player, type Round } from "./round";
+import { waitingKinds } from "./hand";
+import { applyChoices, applyRons, heldTiles, phaseOf, startRound, type Player, type Round } from "./round";
 import type { Kind, Tile } from "./tiles";
 
 let nextId = 1000;
@@ -26,6 +27,15 @@ describe("startRound", () => {
     expect(r.players.every((p) => p.drawn)).toBe(true);
     expect(r.wall.length).toBe(48 - 15);
     expect(phaseOf(r)).toBe("choose");
+  });
+
+  it("never deals a hand that can win or riichi right away", () => {
+    for (let i = 0; i < 300; i++) {
+      for (const p of startRound(Math.random).players) {
+        const kinds = heldTiles(p).map((t) => t.kind);
+        expect(kinds.some((_, j) => waitingKinds(kinds.filter((_, k) => k !== j)).length > 0)).toBe(false);
+      }
+    }
   });
 });
 
