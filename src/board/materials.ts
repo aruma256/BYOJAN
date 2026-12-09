@@ -9,6 +9,7 @@ const FACE_COLOR = "#fbf8ef";
 const SIDE_COLOR = "#efe8d2";
 const BACK_COLOR = "#e08a2e";
 const TEXTURE_WIDTH = 256;
+const GLYPH_THICKENING = 0.035;
 const SERIF = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif';
 
 function faceTexture(kind: Kind): CanvasTexture {
@@ -22,7 +23,12 @@ function faceTexture(kind: Kind): CanvasTexture {
   ctx.font = `800 ${TEXTURE_WIDTH * 0.9}px ${SERIF}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(tileLabel(kind), canvas.width / 2, canvas.height / 2 + TEXTURE_WIDTH * 0.04);
+  const [x, y] = [canvas.width / 2, canvas.height / 2 + TEXTURE_WIDTH * 0.04];
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = TEXTURE_WIDTH * GLYPH_THICKENING;
+  ctx.lineJoin = "round";
+  ctx.strokeText(tileLabel(kind), x, y);
+  ctx.fillText(tileLabel(kind), x, y);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;

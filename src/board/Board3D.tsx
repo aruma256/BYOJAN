@@ -37,10 +37,10 @@ export function Board3D({ round, ronnable, revealHands }: Props) {
       )}
       <Canvas shadows dpr={[1, 2]} camera={{ fov: 32 }}>
         <CameraRig />
-        <ambientLight intensity={1.1} />
+        <ambientLight intensity={0.85} />
         <directionalLight
           position={[3, 12, 7]}
-          intensity={2.2}
+          intensity={1.8}
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-camera-left={-9}
