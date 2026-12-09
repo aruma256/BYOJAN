@@ -204,19 +204,18 @@ button.tile:disabled {
 }
 
 .my-tiles {
-  display: flex;
-  gap: 4px;
-  min-height: calc(var(--hand-tile-size) * 1.45 + 8px);
-  align-items: flex-end;
+  --slot-step: calc(var(--hand-tile-size) * 1.1 + 6px);
+  position: relative;
+  width: calc(var(--slot-step) * 5 - 6px);
+  height: calc(var(--hand-tile-size) * 1.45 + 8px);
 }
 
-.drawn {
-  margin-left: 14px;
-  display: inline-flex;
-  min-width: calc(var(--hand-tile-size) * 1.1);
-}
-
-.drawn .tile {
+.hand-slot {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  translate: calc(var(--slot) * var(--slot-step)) 0;
+  transition: translate 0.25s cubic-bezier(0.33, 1, 0.68, 1);
   animation: draw-in 0.35s cubic-bezier(0.33, 1, 0.68, 1);
 }
 

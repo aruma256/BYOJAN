@@ -1,58 +1,68 @@
-import { useState } from "react";
-import { canRiichiWith, legalDiscards, tsumoYaku, type Choice, type Player } from "../game/round";
+import { useEffect, useState, type CSSProperties } from "react";
+import { canRiichiWith, heldTiles, legalDiscards, tsumoYaku, type Choice, type Player } from "../game/round";
+import { sortTiles, type Tile as TileModel } from "../game/tiles";
 import { SEAT_NAMES } from "../labels";
 import { Tile } from "./Tile";
 
-type ChooseProps = { player: Player; onChoose: (choice: Choice) => void };
+const DRAW_ARRIVAL_MS = 350;
 
-export function ChooseControls({ player, onChoose }: ChooseProps) {
-  const [riichiArmed, setRiichiArmed] = useState(false);
-  const legalIds = new Set(legalDiscards(player).map((t) => t.id));
-  const riichiIds = new Set(player.riichi ? [] : [...player.hand, player.drawn!].filter((t) => canRiichiWith(player, t.id)).map((t) => t.id));
-  const canTsumo = tsumoYaku(player) !== null;
-  const canDiscard = (id: number) => legalIds.has(id) && (!riichiArmed || riichiIds.has(id));
-  const discard = (id: number) => onChoose({ type: "discard", tileId: id, riichi: riichiArmed });
+export type MyTurn =
+  | { phase: "choose"; onChoose: (choice: Choice) => void }
+  | { phase: "ron"; targets: number[]; onRon: (target: number | null) => void }
+  | { phase: "idle" };
+
+export function MyArea({ player, turn }: { player: Player; turn: MyTurn }) {
+  const [riichiArmedFor, setRiichiArmedFor] = useState<number | null>(null);
+  const drawnId = player.drawn?.id ?? null;
+  const riichiArmed = turn.phase === "choose" && drawnId !== null && riichiArmedFor === drawnId;
+
+  if (turn.phase === "choose") {
+    const legalIds = new Set(legalDiscards(player).map((t) => t.id));
+    const riichiIds = new Set(player.riichi ? [] : heldTiles(player).filter((t) => canRiichiWith(player, t.id)).map((t) => t.id));
+    const canTsumo = tsumoYaku(player) !== null;
+    return (
+      <>
+        <div className="actions">
+          {canTsumo && (
+            <button type="button" className="call tsumo" onClick={() => turn.onChoose({ type: "tsumo" })}>
+              ツモ
+            </button>
+          )}
+          {!player.riichi && riichiIds.size > 0 && (
+            <button
+              type="button"
+              className={`call riichi ${riichiArmed ? "armed" : ""}`}
+              onClick={() => setRiichiArmedFor(riichiArmed ? null : drawnId)}
+              aria-pressed={riichiArmed}
+            >
+              リーチ<small>あがり+1点・手は固定</small>
+            </button>
+          )}
+          {!canTsumo && !player.riichi && <p className="hint">{riichiArmed ? "リーチして捨てる牌を選ぶ" : "捨てる牌をタップ"}</p>}
+        </div>
+        <HandTiles
+          player={player}
+          isEnabled={(id) => legalIds.has(id) && (!riichiArmed || riichiIds.has(id))}
+          onTileClick={player.riichi ? undefined : (id) => turn.onChoose({ type: "discard", tileId: id, riichi: riichiArmed })}
+        />
+      </>
+    );
+  }
 
   return (
     <>
       <div className="actions">
-        {canTsumo && (
-          <button type="button" className="call tsumo" onClick={() => onChoose({ type: "tsumo" })}>
-            ツモ
-          </button>
-        )}
-        {!player.riichi && riichiIds.size > 0 && (
-          <button
-            type="button"
-            className={`call riichi ${riichiArmed ? "armed" : ""}`}
-            onClick={() => setRiichiArmed((v) => !v)}
-            aria-pressed={riichiArmed}
-          >
-            リーチ<small>あがり+1点・手は固定</small>
-          </button>
-        )}
-        {!canTsumo && !player.riichi && <p className="hint">{riichiArmed ? "リーチして捨てる牌を選ぶ" : "捨てる牌をタップ"}</p>}
-      </div>
-      <HandTiles player={player} isEnabled={canDiscard} onTileClick={player.riichi ? undefined : discard} />
-    </>
-  );
-}
-
-type RonProps = { player: Player; targets: number[]; onRon: (target: number | null) => void };
-
-export function RonControls({ player, targets, onRon }: RonProps) {
-  return (
-    <>
-      <div className="actions">
-        {targets.map((seat) => (
-          <button key={seat} type="button" className="call ron" onClick={() => onRon(seat)}>
-            ロン<small>{SEAT_NAMES[seat]}の牌で</small>
-          </button>
-        ))}
-        {targets.length > 0 && (
-          <button type="button" className="call pass" onClick={() => onRon(null)}>
-            見送る
-          </button>
+        {turn.phase === "ron" && turn.targets.length > 0 && (
+          <>
+            {turn.targets.map((seat) => (
+              <button key={seat} type="button" className="call ron" onClick={() => turn.onRon(seat)}>
+                ロン<small>{SEAT_NAMES[seat]}の牌で</small>
+              </button>
+            ))}
+            <button type="button" className="call pass" onClick={() => turn.onRon(null)}>
+              見送る
+            </button>
+          </>
         )}
       </div>
       <HandTiles player={player} />
@@ -60,22 +70,39 @@ export function RonControls({ player, targets, onRon }: RonProps) {
   );
 }
 
+function useArrivedDrawnId(drawnId: number | null): number | null {
+  const [arrivedId, setArrivedId] = useState<number | null>(null);
+  useEffect(() => {
+    if (drawnId === null) return;
+    const timer = setTimeout(() => setArrivedId(drawnId), DRAW_ARRIVAL_MS);
+    return () => clearTimeout(timer);
+  }, [drawnId]);
+  return arrivedId;
+}
+
+function displayOrder(player: Player, drawnArrived: boolean): TileModel[] {
+  return player.drawn && !drawnArrived ? [...player.hand, player.drawn] : sortTiles(heldTiles(player));
+}
+
 type HandTilesProps = { player: Player; isEnabled?: (id: number) => boolean; onTileClick?: (id: number) => void };
 
-export function HandTiles({ player, isEnabled, onTileClick }: HandTilesProps) {
-  const render = (t: { id: number; kind: Player["hand"][number]["kind"] }) => (
-    <Tile
-      key={t.id}
-      kind={t.kind}
-      size="l"
-      onClick={onTileClick && (() => onTileClick(t.id))}
-      disabled={isEnabled ? !isEnabled(t.id) : undefined}
-    />
-  );
+function HandTiles({ player, isEnabled, onTileClick }: HandTilesProps) {
+  const drawnId = player.drawn?.id ?? null;
+  const arrivedId = useArrivedDrawnId(drawnId);
+  const slotOf = new Map(displayOrder(player, drawnId === arrivedId).map((t, slot) => [t.id, slot]));
+  const stableDomOrder = [...heldTiles(player)].sort((a, b) => a.id - b.id);
   return (
     <div className="my-tiles">
-      {player.hand.map(render)}
-      <span className="drawn">{player.drawn && render(player.drawn)}</span>
+      {stableDomOrder.map((t) => (
+        <span key={t.id} className="hand-slot" style={{ "--slot": slotOf.get(t.id) } as CSSProperties}>
+          <Tile
+            kind={t.kind}
+            size="l"
+            onClick={onTileClick && (() => onTileClick(t.id))}
+            disabled={isEnabled ? !isEnabled(t.id) : undefined}
+          />
+        </span>
+      ))}
     </div>
   );
 }

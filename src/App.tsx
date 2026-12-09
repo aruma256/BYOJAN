@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Board3D } from "./board/Board3D";
-import { ChooseControls, HandTiles, RonControls } from "./components/MyHand";
+import { MyArea, type MyTurn } from "./components/MyHand";
 import { ResultModal } from "./components/ResultModal";
 import { RulesModal } from "./components/RulesModal";
 import { cpuChoice, cpuRon, type CpuLevel } from "./game/cpu";
@@ -26,6 +26,13 @@ export function App() {
     setRound(applyChoices(round, round.players.map((_, seat) => (seat === HUMAN ? choice : cpuChoice(round, seat, level!, Math.random)))));
   const ron = (target: number | null) =>
     setRound(applyRons(round, round.players.map((_, seat) => (seat === HUMAN ? target : cpuRon(round, seat)))));
+
+  const myTurn: MyTurn =
+    phase === "choose" && level
+      ? { phase: "choose", onChoose: choose }
+      : phase === "ron"
+        ? { phase: "ron", targets: myRonTargets, onRon: ron }
+        : { phase: "idle" };
 
   const autoDiscard = phase === "choose" && me.riichi && !tsumoYaku(me);
   const autoPass = phase === "ron" && myRonTargets.length === 0;
@@ -68,13 +75,7 @@ export function App() {
           {SEAT_NAMES[HUMAN]}
           {me.riichi && <span className="riichi-badge">リーチ</span>}
         </div>
-        {phase === "choose" && level ? (
-          <ChooseControls key={me.drawn?.id} player={me} onChoose={choose} />
-        ) : phase === "ron" ? (
-          <RonControls player={me} targets={myRonTargets} onRon={ron} />
-        ) : (
-          <HandTiles player={me} />
-        )}
+        <MyArea key={gameNumber} player={me} turn={myTurn} />
       </section>
       {phase === "over" && !showResult && <Announcement round={round} />}
       {(level === null || showRules) && (
