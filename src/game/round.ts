@@ -1,9 +1,10 @@
 import { findYaku, YAKU_POINTS, waitingKinds, type Yaku } from "./hand";
-import { createWall, sortTiles, type Kind, type Random, type Tile } from "./tiles";
+import { COPIES_PER_KIND, KINDS, createWall, sortTiles, type Kind, type Random, type Tile } from "./tiles";
 
 export const PLAYER_COUNT = 3;
 export const HAND_SIZE = 4;
 export const RIICHI_BONUS = 1;
+export const MAX_DISCARDS = Math.floor((KINDS.length * COPIES_PER_KIND - PLAYER_COUNT * (HAND_SIZE + 1)) / PLAYER_COUNT);
 
 export type Player = {
   hand: Tile[];
