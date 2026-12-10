@@ -69,7 +69,7 @@ export function App() {
           ?
         </button>
       </header>
-      <Board3D key={gameNumber} round={round} ronnable={myRonTargets} revealHands={phase === "over"} />
+      <Board3D key={gameNumber} round={round} ronnable={myRonTargets} winners={round.result?.wins.map((win) => win.seat) ?? []} />
       <section className={`me ${me.riichi ? "is-riichi" : ""}`}>
         <div className="name">
           {SEAT_NAMES[HUMAN]}

@@ -17,9 +17,9 @@ const LOOK_AT = new Vector3(0, 0, -0.5);
 const FRAME_HALF_WIDTH = 6.1;
 const FRAME_HALF_HEIGHT = 4.6;
 
-type Props = { round: Round; ronnable: number[]; revealHands: boolean };
+type Props = { round: Round; ronnable: number[]; winners: number[] };
 
-export function Board3D({ round, ronnable, revealHands }: Props) {
+export function Board3D({ round, ronnable, winners }: Props) {
   const discardDelays = useMemo(() => {
     const seats = Array.from({ length: PLAYER_COUNT }, (_, seat) => seat);
     const order = shuffle(seats, Math.random);
@@ -62,7 +62,7 @@ export function Board3D({ round, ronnable, revealHands }: Props) {
             key={seat}
             player={player}
             seat={seat}
-            revealHand={revealHands}
+            revealHand={winners.includes(seat)}
             latestRevealed={round.revealedDiscards !== null}
             glow={ronnable.includes(seat)}
             delay={round.revealedDiscards ? discardDelays[seat] : 0}
